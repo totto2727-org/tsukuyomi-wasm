@@ -1,0 +1,43 @@
+{
+  "name": "@totto2727/tsukuyomi-wasm",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Versioned self-hosted Tsukuyomi Wasm compiler seeds (tky.wasm) and minimal Cloudflare Workers distribution",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/totto2727-org/tsukuyomi-wasm.git"
+  },
+  "type": "module",
+  "imports": {
+    "#public/*": "./public/*",
+    "#src/*": "./src/*"
+  },
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "dev": "wrangler dev",
+    "register-version": "node scripts/register-version.ts"
+  },
+  "dependencies": {
+    "effect": "4.1.5"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261117.1",
+    "@effect/platform-node": "4.1.5",
+    "@effect/vitest": "4.1.5",
+    "@noble/hashes": "^2.5.1",
+    "@totto2727/gitignore-patterns": "^0.1.0",
+    "@totto2727/oxlint": "^0.14.0",
+    "@tsconfig/node-ts": "^23.6.5",
+    "@tsconfig/strictest": "^2.0.9",
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2",
+    "vite-plus": "^1.11.1",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.176.0"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "packageManager": "pnpm@12.30.1"
+}

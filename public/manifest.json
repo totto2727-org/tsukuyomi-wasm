@@ -1,0 +1,28 @@
+{
+  "baseUrl": "https://tsukuyomi-wasm.totto2727.dev",
+  "latest": "0.2.0",
+  "schemaVersion": 1,
+  "versions": {
+    "0.2.0": {
+      "loader": {
+        "bytes": 1588,
+        "contentType": "text/javascript; charset=utf-8",
+        "path": "/v/0.2.0/loader.mjs",
+        "sha256": "5bab267477f24bf2b7a2425e41d2a344ea770cd78b8a30037a93262dd2bffb44",
+        "sri": "sha256-W6smdHfyS/K3okJeQdKjROp3DNeLijADepMmLdK/+0Q="
+      },
+      "optimizer": "binaryen-129 (-O3 --enable-simd --enable-tail-call --enable-bulk-memory --enable-sign-ext --enable-mutable-globals)",
+      "sourceCommit": "20f69a205b5eb6a4bbd3bf6ce651b5372adf3bae",
+      "sourceRepository": "totto2727-org/tsukuyomi-lang",
+      "target": "wasm-core",
+      "version": "0.2.0",
+      "wasm": {
+        "bytes": 13773229,
+        "contentType": "application/wasm",
+        "path": "/v/0.2.0/tky.wasm",
+        "sha256": "e0b39aaaf1808ea1687d4c735d29eb641daf0438344908e909674cafe3bffd82",
+        "sri": "sha256-4LOaqvGAjqFofUxzXSnrZB2vBDg0SQjpCWdMr+O//YI="
+      }
+    }
+  }
+}

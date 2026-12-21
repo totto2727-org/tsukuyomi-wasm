@@ -1,0 +1,6 @@
+node_modules/
+.wrangler/
+.vite/
+dist/
+tmp/
+.DS_Store
