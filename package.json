@@ -1,6 +1,6 @@
 {
   "name": "@totto2727/tsukuyomi-wasm",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Versioned self-hosted Tsukuyomi Wasm compiler seeds (tky.wasm) and minimal Cloudflare Workers distribution",
   "license": "MIT",
