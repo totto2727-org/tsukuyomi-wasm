@@ -142,7 +142,44 @@ describe('public manifest parity', () => {
       const loaderBytes = yield* fileSystem.readFile(pathService.join(publicDir, 'v', '0.2.0', 'loader.mjs'))
       const loaderDigest = computeDigest(loaderBytes)
 
-      expect(manifest.latest).toBe('0.2.0')
+      expect(manifest.latest).toBe('0.3.0')
+      expect(entry?.loader.sha256).toBe(loaderDigest.sha256)
+      expect(entry?.loader.sri).toBe(loaderDigest.sri)
+      expect(entry?.loader.bytes).toBe(loaderDigest.bytes)
+    }).pipe(Effect.provide(NodeServices.layer)),
+  )
+
+  effect('matches on-disk v0.3.0 wasm artifact and metadata', () =>
+    Effect.gen(function* () {
+      const fileSystem = yield* FileSystem.FileSystem
+      const pathService = yield* Path.Path
+      const publicDir = pathService.resolve('public')
+      const manifestRaw = yield* fileSystem.readFileString(pathService.join(publicDir, 'manifest.json'))
+      const manifest = yield* decodeManifestJson(manifestRaw)
+      const entry = manifest.versions['0.3.0']
+      const wasmBytes = yield* fileSystem.readFile(pathService.join(publicDir, 'v', '0.3.0', 'tky.wasm'))
+      const wasmDigest = computeDigest(wasmBytes)
+
+      expect(formatManifestJson(manifest)).toBe(manifestRaw)
+      expect(entry?.target).toBe('wasm-core')
+      expect(entry?.sourceCommit).toBe('05437d009d374eb6a411f78d9e65baa6539ea3b0')
+      expect(entry?.wasm.sha256).toBe(wasmDigest.sha256)
+      expect(entry?.wasm.sri).toBe(wasmDigest.sri)
+    }).pipe(Effect.provide(NodeServices.layer)),
+  )
+
+  effect('matches on-disk v0.3.0 loader artifact and metadata', () =>
+    Effect.gen(function* () {
+      const fileSystem = yield* FileSystem.FileSystem
+      const pathService = yield* Path.Path
+      const publicDir = pathService.resolve('public')
+      const manifestRaw = yield* fileSystem.readFileString(pathService.join(publicDir, 'manifest.json'))
+      const manifest = yield* decodeManifestJson(manifestRaw)
+      const entry = manifest.versions['0.3.0']
+      const loaderBytes = yield* fileSystem.readFile(pathService.join(publicDir, 'v', '0.3.0', 'loader.mjs'))
+      const loaderDigest = computeDigest(loaderBytes)
+
+      expect(manifest.latest).toBe('0.3.0')
       expect(entry?.loader.sha256).toBe(loaderDigest.sha256)
       expect(entry?.loader.sri).toBe(loaderDigest.sri)
       expect(entry?.loader.bytes).toBe(loaderDigest.bytes)
