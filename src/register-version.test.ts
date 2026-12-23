@@ -3,6 +3,7 @@ import { describe, effect, expect } from '@effect/vitest'
 import { Effect, Exit, FileSystem, Path } from 'effect'
 
 import { verifyWasmBytes } from '#public/v/0.2.0/loader.mjs'
+import { verifyWasmBytes as verifyWasmBytesSeed } from '#public/v/0.3.0-seed.c67cf0f75a8d/loader.mjs'
 import { verifyWasmBytes as verifyWasmBytesV030 } from '#public/v/0.3.0/loader.mjs'
 
 import { computeDigest } from './digest.ts'
@@ -81,6 +82,23 @@ describe('version registration', () => {
       const wasmBytes = yield* fileSystem.readFile(pathService.join(publicDir, 'v', '0.3.0', 'tky.wasm'))
       const verified = yield* Effect.tryPromise(async () => {
         const result = await verifyWasmBytesV030(wasmBytes)
+        return result.byteLength
+      })
+
+      expect(verified).toBe(wasmBytes.byteLength)
+    }).pipe(Effect.provide(NodeServices.layer)),
+  )
+
+  effect('generated v0.3.0-seed.c67cf0f75a8d loader verifies on-disk tky.wasm bytes', () =>
+    Effect.gen(function* () {
+      const fileSystem = yield* FileSystem.FileSystem
+      const pathService = yield* Path.Path
+      const publicDir = pathService.resolve('public')
+      const wasmBytes = yield* fileSystem.readFile(
+        pathService.join(publicDir, 'v', '0.3.0-seed.c67cf0f75a8d', 'tky.wasm'),
+      )
+      const verified = yield* Effect.tryPromise(async () => {
+        const result = await verifyWasmBytesSeed(wasmBytes)
         return result.byteLength
       })
 

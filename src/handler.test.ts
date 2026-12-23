@@ -142,7 +142,7 @@ describe('public manifest parity', () => {
       const loaderBytes = yield* fileSystem.readFile(pathService.join(publicDir, 'v', '0.2.0', 'loader.mjs'))
       const loaderDigest = computeDigest(loaderBytes)
 
-      expect(manifest.latest).toBe('0.3.0')
+      expect(manifest.latest).toBe('0.3.0-seed.c67cf0f75a8d')
       expect(entry?.loader.sha256).toBe(loaderDigest.sha256)
       expect(entry?.loader.sri).toBe(loaderDigest.sri)
       expect(entry?.loader.bytes).toBe(loaderDigest.bytes)
@@ -179,7 +179,49 @@ describe('public manifest parity', () => {
       const loaderBytes = yield* fileSystem.readFile(pathService.join(publicDir, 'v', '0.3.0', 'loader.mjs'))
       const loaderDigest = computeDigest(loaderBytes)
 
-      expect(manifest.latest).toBe('0.3.0')
+      expect(manifest.latest).toBe('0.3.0-seed.c67cf0f75a8d')
+      expect(entry?.loader.sha256).toBe(loaderDigest.sha256)
+      expect(entry?.loader.sri).toBe(loaderDigest.sri)
+      expect(entry?.loader.bytes).toBe(loaderDigest.bytes)
+    }).pipe(Effect.provide(NodeServices.layer)),
+  )
+})
+
+describe('latest seed manifest parity', () => {
+  effect('matches on-disk v0.3.0-seed.c67cf0f75a8d wasm artifact and metadata', () =>
+    Effect.gen(function* () {
+      const fileSystem = yield* FileSystem.FileSystem
+      const pathService = yield* Path.Path
+      const publicDir = pathService.resolve('public')
+      const manifestRaw = yield* fileSystem.readFileString(pathService.join(publicDir, 'manifest.json'))
+      const manifest = yield* decodeManifestJson(manifestRaw)
+      const entry = manifest.versions['0.3.0-seed.c67cf0f75a8d']
+      const wasmBytes = yield* fileSystem.readFile(
+        pathService.join(publicDir, 'v', '0.3.0-seed.c67cf0f75a8d', 'tky.wasm'),
+      )
+      const wasmDigest = computeDigest(wasmBytes)
+
+      expect(formatManifestJson(manifest)).toBe(manifestRaw)
+      expect(entry?.target).toBe('wasm-core')
+      expect(entry?.sourceCommit).toBe('c67cf0f75a8d680731f608ce5720a7ac21a860cd')
+      expect(entry?.wasm).toMatchObject(wasmDigest)
+    }).pipe(Effect.provide(NodeServices.layer)),
+  )
+
+  effect('matches on-disk v0.3.0-seed.c67cf0f75a8d loader artifact and metadata', () =>
+    Effect.gen(function* () {
+      const fileSystem = yield* FileSystem.FileSystem
+      const pathService = yield* Path.Path
+      const publicDir = pathService.resolve('public')
+      const manifestRaw = yield* fileSystem.readFileString(pathService.join(publicDir, 'manifest.json'))
+      const manifest = yield* decodeManifestJson(manifestRaw)
+      const entry = manifest.versions['0.3.0-seed.c67cf0f75a8d']
+      const loaderBytes = yield* fileSystem.readFile(
+        pathService.join(publicDir, 'v', '0.3.0-seed.c67cf0f75a8d', 'loader.mjs'),
+      )
+      const loaderDigest = computeDigest(loaderBytes)
+
+      expect(manifest.latest).toBe('0.3.0-seed.c67cf0f75a8d')
       expect(entry?.loader.sha256).toBe(loaderDigest.sha256)
       expect(entry?.loader.sri).toBe(loaderDigest.sri)
       expect(entry?.loader.bytes).toBe(loaderDigest.bytes)

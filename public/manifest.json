@@ -1,6 +1,6 @@
 {
   "baseUrl": "https://tsukuyomi-wasm.totto2727.dev",
-  "latest": "0.3.0",
+  "latest": "0.3.0-seed.c67cf0f75a8d",
   "schemaVersion": 1,
   "versions": {
     "0.2.0": {
@@ -43,6 +43,27 @@
         "path": "/v/0.3.0/tky.wasm",
         "sha256": "c0a2c4ecf77133272252a94e45106768e37773db48df3397ed520d0ece6f8e9f",
         "sri": "sha256-wKLE7PdxMyciUqlORRBnaON3c9tI3zOX7VINDs5vjp8="
+      }
+    },
+    "0.3.0-seed.c67cf0f75a8d": {
+      "loader": {
+        "bytes": 1631,
+        "contentType": "text/javascript; charset=utf-8",
+        "path": "/v/0.3.0-seed.c67cf0f75a8d/loader.mjs",
+        "sha256": "d0d0e4f339cf6802ddd484c4457ca7fb5864fe47cc9d14bb141b5a1d2d4928fc",
+        "sri": "sha256-0NDk8znPaALd1ITERXyn+1hk/kfMnRS7FBtaHS1JKPw="
+      },
+      "optimizer": "binaryen-133 -Oz --always-inline-max-function-size=0 --flexible-inline-max-function-size=0 --one-caller-inline-max-function-size=0 --enable-simd --enable-tail-call --enable-bulk-memory --enable-sign-ext --enable-mutable-globals && binaryen-133 --enable-simd --enable-tail-call --enable-bulk-memory --enable-sign-ext --enable-mutable-globals --reorder-functions-by-name",
+      "sourceCommit": "c67cf0f75a8d680731f608ce5720a7ac21a860cd",
+      "sourceRepository": "totto2727-org/tsukuyomi-lang",
+      "target": "wasm-core",
+      "version": "0.3.0-seed.c67cf0f75a8d",
+      "wasm": {
+        "bytes": 25126290,
+        "contentType": "application/wasm",
+        "path": "/v/0.3.0-seed.c67cf0f75a8d/tky.wasm",
+        "sha256": "93808fccdc0ce3cc9261941fc12053ab87b7695ceaf1e0b89517e11c6932c73b",
+        "sri": "sha256-k4CPzNwM48ySYZQfwSBTq4e3aVzq8eC4lRfhHGkyxzs="
       }
     }
   }
