@@ -149,6 +149,27 @@
         "sha256": "7ae2961b3b2d7b4fbeb1eab7d467a211206004d9a23fc8eb53fcf74c05d5b4ee",
         "sri": "sha256-euKWGzste0++seq31GeiESBgBNmiP8jrU/z3TAXVtO4="
       }
+    },
+    "0.3.0-cm.7c04a2a1d221": {
+      "loader": {
+        "bytes": 1627,
+        "contentType": "text/javascript; charset=utf-8",
+        "path": "/v/0.3.0-cm.7c04a2a1d221/loader.mjs",
+        "sha256": "19ce5030b7533c421f36d88ca37c1b5d49e9249b229e27fe0e023140f17fb8df",
+        "sri": "sha256-Gc5QMLdTPEIfNtiMo3wbXUnpJJsinif+DgIxQPF/uN8="
+      },
+      "optimizer": "Binaryen 133 program core -Oz then --reorder-functions-by-name",
+      "sourceCommit": "7c04a2a1d2212d891a53e75b3edf19d8e99e56ea",
+      "sourceRepository": "totto2727-org/tsukuyomi-lang",
+      "target": "wasm-cm",
+      "version": "0.3.0-cm.7c04a2a1d221",
+      "wasm": {
+        "bytes": 25333972,
+        "contentType": "application/wasm",
+        "path": "/v/0.3.0-cm.7c04a2a1d221/tky.wasm",
+        "sha256": "cb051ba1d97de913eb5b255c4d4f46a9ec99d94f566bfc99c1cac210100320e7",
+        "sri": "sha256-ywUbodl96RPrWyVcTU9GqeyZ2U9Wa/yZwcrCEBADIOc="
+      }
     }
   }
 }
