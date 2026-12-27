@@ -420,6 +420,25 @@
       "wasmZstBytes": 4499824,
       "wasmZstSha256": "1abc8063c6b893e2804d4f2c415f89d8518bc259332a8a837747df51624c57b1",
       "wasmZstSri": "sha256-GryAY8a4k+KATU8sQV+J2FGLwlkzKoqDd0ffUWJMV7E="
+    },
+    "0.4.0-llvm.1ba12984a0df": {
+      "loader": {
+        "bytes": 2117,
+        "contentType": "text/javascript; charset=utf-8",
+        "path": "/v/0.4.0-llvm.1ba12984a0df/loader.mjs",
+        "sha256": "3477dc044248837f2411d25f4156b91c0a9e4bb028e67c01f1b6b5b29d3110fe",
+        "sri": "sha256-NHfcBEJIg38kEdJfQVa5HAqeS7Ao5nwB8ba1sp0xEP4="
+      },
+      "optimizer": "LLVM 23 ThinLTO opt -passes=default<O2> + optsize/minsize + wasm-ld -O2 (zero wasm-opt, pure LLVM backend)",
+      "rawWasmBytes": 23647844,
+      "rawWasmSha256": "1a4cff6ac57a54f68ee3642db662ee5cbafadb6eda719cbe1cd33ac050019fee",
+      "sourceCommit": "1ba12984a0df214bfd00652efc01caffed943a2c",
+      "sourceRepository": "totto2727-org/tsukuyomi-lang",
+      "target": "wasm-cm",
+      "version": "0.4.0-llvm.1ba12984a0df",
+      "wasmZstBytes": 3990070,
+      "wasmZstSha256": "232e2783ce970e90b7bdc370c75a710a828e1e4b15ee02f56788df2628470f92",
+      "wasmZstSri": "sha256-Iy4ng86XDpC3vcNwx1pxCoKOHksV7gL1Z4jfJihHD5I="
     }
   }
 }
