@@ -3,12 +3,15 @@ import { Array } from 'effect'
 import type { CommitSha, VersionId, WasmTarget } from './manifest.ts'
 
 export interface LoaderTemplateInput {
+  rawWasmBytes: number
+  rawWasmSha256: string
+  rawWasmSri: string
   sourceCommit: CommitSha
   target: WasmTarget
   version: VersionId
-  wasmBytes: number
-  wasmSha256: string
-  wasmSri: string
+  wasmZstBytes: number
+  wasmZstSha256: string
+  wasmZstSri: string
 }
 
 export const renderLoaderModule = (input: LoaderTemplateInput): string =>
@@ -18,11 +21,16 @@ export const renderLoaderModule = (input: LoaderTemplateInput): string =>
       `export const VERSION = ${JSON.stringify(input.version)}`,
       `export const TARGET = ${JSON.stringify(input.target)}`,
       `export const SOURCE_COMMIT = ${JSON.stringify(input.sourceCommit)}`,
-      `export const WASM_BYTES = ${input.wasmBytes}`,
-      `export const WASM_SHA256 = ${JSON.stringify(input.wasmSha256)}`,
-      `export const WASM_SRI = ${JSON.stringify(input.wasmSri)}`,
+      `export const RAW_WASM_BYTES = ${input.rawWasmBytes}`,
+      `export const RAW_WASM_SHA256 = ${JSON.stringify(input.rawWasmSha256)}`,
+      `export const WASM_BYTES = ${input.rawWasmBytes}`,
+      `export const WASM_SHA256 = ${JSON.stringify(input.rawWasmSha256)}`,
+      `export const WASM_SRI = ${JSON.stringify(input.rawWasmSri)}`,
+      `export const WASM_ZST_BYTES = ${input.wasmZstBytes}`,
+      `export const WASM_ZST_SHA256 = ${JSON.stringify(input.wasmZstSha256)}`,
+      `export const WASM_ZST_SRI = ${JSON.stringify(input.wasmZstSri)}`,
       '',
-      'export const defaultWasmUrl = () => new URL("./tky.wasm", import.meta.url)',
+      'export const defaultWasmZstUrl = () => new URL("./tky.wasm.zst", import.meta.url)',
       '',
       'const toHex = (bytes) => {',
       '  let out = ""',
@@ -32,29 +40,30 @@ export const renderLoaderModule = (input: LoaderTemplateInput): string =>
       '  return out',
       '}',
       '',
-      'export const verifyWasmBytes = async (bytes) => {',
-      '  if (bytes.byteLength !== WASM_BYTES) {',
-      '    throw new Error("Expected " + WASM_BYTES + " bytes for tky.wasm " + VERSION + ", got " + bytes.byteLength)',
+      'const verifyBytes = async (bytes, expectedBytes, expectedSha256, label) => {',
+      '  if (bytes.byteLength !== expectedBytes) {',
+      '    throw new Error("Expected " + expectedBytes + " bytes for " + label + " " + VERSION + ", got " + bytes.byteLength)',
       '  }',
       '  const digest = await globalThis.crypto.subtle.digest("SHA-256", bytes)',
       '  const actual = toHex(new Uint8Array(digest))',
-      '  if (actual !== WASM_SHA256) {',
-      '    throw new Error("SHA-256 mismatch for tky.wasm " + VERSION + ": expected " + WASM_SHA256 + ", got " + actual)',
+      '  if (actual !== expectedSha256) {',
+      '    throw new Error("SHA-256 mismatch for " + label + " " + VERSION + ": expected " + expectedSha256 + ", got " + actual)',
       '  }',
       '  return bytes',
       '}',
       '',
-      'export const fetchWasmBytes = async (url = defaultWasmUrl()) => {',
+      'export const verifyWasmBytes = async (bytes) =>',
+      '  verifyBytes(bytes, RAW_WASM_BYTES, RAW_WASM_SHA256, "tky.wasm")',
+      '',
+      'export const verifyWasmZstBytes = async (bytes) =>',
+      '  verifyBytes(bytes, WASM_ZST_BYTES, WASM_ZST_SHA256, "tky.wasm.zst")',
+      '',
+      'export const fetchWasmZstBytes = async (url = defaultWasmZstUrl()) => {',
       '  const response = await globalThis.fetch(url)',
       '  if (!response.ok) {',
-      '    throw new Error("Failed to fetch tky.wasm " + VERSION + ": HTTP " + response.status)',
+      '    throw new Error("Failed to fetch tky.wasm.zst " + VERSION + ": HTTP " + response.status)',
       '  }',
-      '  return verifyWasmBytes(new Uint8Array(await response.arrayBuffer()))',
-      '}',
-      '',
-      'export const instantiateTkyWasm = async (imports, url = defaultWasmUrl()) => {',
-      '  const bytes = await fetchWasmBytes(url)',
-      '  return WebAssembly.instantiate(bytes, imports)',
+      '  return verifyWasmZstBytes(new Uint8Array(await response.arrayBuffer()))',
       '}',
       '',
     ],

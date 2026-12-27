@@ -1,6 +1,6 @@
 # tsukuyomi-wasm
 
-Simple Cloudflare Workers Builds repository serving versioned Tsukuyomi Wasm compiler seeds (`tky.wasm`), zero-dependency bootstrap loaders (`loader.mjs`), and `manifest.json` at `https://tsukuyomi-wasm.totto2727.dev`.
+Simple Cloudflare Workers Builds repository serving versioned Tsukuyomi Wasm compiler seeds (`tky.wasm.zst` and legacy `tky.wasm`), zero-dependency bootstrap loaders (`loader.mjs`), and `manifest.json` at `https://tsukuyomi-wasm.totto2727.dev`.
 
 ## Repository structure
 
@@ -12,7 +12,8 @@ Simple Cloudflare Workers Builds repository serving versioned Tsukuyomi Wasm com
 - `src/digest.ts`: Pure SHA-256 hex and Nix SRI helpers via `@noble/hashes`.
 - `src/loader-template.ts`: Generator for zero-dependency `public/v/<version>/loader.mjs`.
 - `src/register-version.ts` & `scripts/register-version.ts`: Version registration logic and CLI.
-- `public/`: Static assets deployed via Cloudflare Workers Static Assets (`manifest.json`, `v/<version>/tky.wasm`, `v/<version>/loader.mjs`).
+- `src/zstd.ts`: Isolated Node.js `node:zlib` zstd adapter used by `src/register-version.ts` and tests (not imported by `src/worker.ts`).
+- `public/`: Static assets deployed via Cloudflare Workers Static Assets (`manifest.json`, `v/<version>/tky.wasm.zst`, legacy `v/<version>/tky.wasm`, `v/<version>/loader.mjs`).
 - `wrangler.jsonc`: Cloudflare Workers Builds config with `custom_domain: true` route for `tsukuyomi-wasm.totto2727.dev` (no Alchemy).
 - `REFERENCES.md`: Exact 40-character upstream commit SHAs.
 
@@ -28,7 +29,7 @@ Simple Cloudflare Workers Builds repository serving versioned Tsukuyomi Wasm com
 ## Invariants
 
 - Always use explicit Wasm targets (`wasm-core`, `wasm-jspi`, `wasm-cm`); never accept bare `wasm`.
-- Keep `public/manifest.json` hashes, byte counts, SRI strings, and 40-char `sourceCommit` SHAs byte-identical to `public/v/<version>/*`.
+- Keep `public/manifest.json` hashes, byte counts, SRI strings, and 40-char `sourceCommit` SHAs byte-identical to `public/v/<version>/*`. New registrations emit `tky.wasm.zst` via `node:zlib` with dual compressed/raw metadata and do not write raw `tky.wasm`; legacy uncompressed entries remain preserved.
 - Keep `tsukuyomi-wasm` Alchemy-free (simple Wrangler + Workers Builds only).
 - Do not add inline lint suppressions (`oxlint-disable`), `readonly`/`Readonly*`, `Layer.merge`/`Layer.mergeAll`, or shell heredocs.
 - Keep `CLAUDE.md` as the relative symlink `CLAUDE.md -> AGENTS.md`.

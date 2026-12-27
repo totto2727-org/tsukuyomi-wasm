@@ -11,6 +11,7 @@ export const manifestCacheControl = 'public, max-age=60, must-revalidate'
 export const noStoreCacheControl = 'no-store'
 
 export const wasmContentType = 'application/wasm'
+export const wasmZstContentType = 'application/zstd'
 export const loaderContentType = 'text/javascript; charset=utf-8'
 export const jsonContentType = 'application/json; charset=utf-8'
 export const textContentType = 'text/plain; charset=utf-8'
@@ -24,6 +25,7 @@ export const defaultSourceRepository = 'totto2727-org/tsukuyomi-lang'
 export const manifestSchemaVersion = 1 as const
 export const manifestFileName = 'manifest.json'
 export const wasmFileName = 'tky.wasm'
+export const wasmZstFileName = 'tky.wasm.zst'
 export const loaderFileName = 'loader.mjs'
 export const versionDirectoryName = 'v'
 export const jsonIndentSpaces = 2

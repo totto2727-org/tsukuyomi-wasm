@@ -4,12 +4,13 @@ Versioned distribution of self-hosted Tsukuyomi Wasm compiler seeds (`tky.wasm`)
 
 ## Endpoints
 
-| Path                       | Content-Type                      | Cache-Control                         | Extra Headers                              |
-| -------------------------- | --------------------------------- | ------------------------------------- | ------------------------------------------ |
-| `/v/<version>/tky.wasm`    | `application/wasm`                | `public, max-age=31536000, immutable` | `X-Content-SHA256: <hex>`, `ETag: "<hex>"` |
-| `/v/<version>/loader.mjs`  | `text/javascript; charset=utf-8`  | `public, max-age=31536000, immutable` | `X-Content-SHA256: <hex>`, `ETag: "<hex>"` |
-| `/manifest.json` (and `/`) | `application/json; charset=utf-8` | `public, max-age=60, must-revalidate` | `X-Content-SHA256: <hex>`, `ETag: "<hex>"` |
-| `/health`                  | `application/json; charset=utf-8` | `no-store`                            | —                                          |
+| Path                        | Content-Type                      | Cache-Control                         | Extra Headers                              |
+| --------------------------- | --------------------------------- | ------------------------------------- | ------------------------------------------ |
+| `/v/<version>/tky.wasm.zst` | `application/zstd`                | `public, max-age=31536000, immutable` | `X-Content-SHA256: <hex>`, `ETag: "<hex>"` |
+| `/v/<version>/tky.wasm`     | `application/wasm`                | `public, max-age=31536000, immutable` | `X-Content-SHA256: <hex>`, `ETag: "<hex>"` |
+| `/v/<version>/loader.mjs`   | `text/javascript; charset=utf-8`  | `public, max-age=31536000, immutable` | `X-Content-SHA256: <hex>`, `ETag: "<hex>"` |
+| `/manifest.json` (and `/`)  | `application/json; charset=utf-8` | `public, max-age=60, must-revalidate` | `X-Content-SHA256: <hex>`, `ETag: "<hex>"` |
+| `/health`                   | `application/json; charset=utf-8` | `no-store`                            | —                                          |
 
 All responses include `Access-Control-Allow-Origin: *` and `X-Content-Type-Options: nosniff`. Conditional requests matching `If-None-Match` return `304 Not Modified`.
 
@@ -26,7 +27,7 @@ node scripts/register-version.ts \
   --optimizer "binaryen-129 (-O3 --enable-simd --enable-tail-call --enable-bulk-memory --enable-sign-ext --enable-mutable-globals)"
 ```
 
-This copies `tky.wasm`, writes a zero-dependency SHA-256-verifying `loader.mjs` (or copies `--loader <path>`), computes exact SHA-256 hex, Nix SRI (`sha256-...`), and byte sizes, and updates `public/manifest.json`.
+This compresses `tky.wasm` with Node.js `node:zlib` (`zstdCompressSync`, level 19) to `public/v/<version>/tky.wasm.zst` without committing raw uncompressed `tky.wasm`, writes a zero-dependency SHA-256-verifying `loader.mjs` (or copies `--loader <path>`), records both compressed (`wasmZstSha256`, `wasmZstSri`, `wasmZstBytes`) and raw (`rawWasmSha256`, `rawWasmBytes`) metadata in `public/manifest.json`, and preserves existing legacy uncompressed `tky.wasm` entries.
 
 ## Development & Verification
 

@@ -1,12 +1,19 @@
 import { Array, Data, Predicate, String } from 'effect'
 
-import { loaderFileName, manifestFileName, versionDirectoryName, wasmFileName } from './http-constants.ts'
+import {
+  loaderFileName,
+  manifestFileName,
+  versionDirectoryName,
+  wasmFileName,
+  wasmZstFileName,
+} from './http-constants.ts'
 
 export type RouteKind = Data.TaggedEnum<{
   Root: { pathname: '/' }
   Health: { pathname: '/health' }
   Manifest: { pathname: string }
   WasmArtifact: { version: string }
+  WasmZstArtifact: { version: string }
   LoaderArtifact: { version: string }
   NotFound: { pathname: string }
 }>
@@ -37,6 +44,9 @@ const matchVersionedSegments = (pathname: string, segments: string[]): RouteKind
   }
   if (asset === wasmFileName) {
     return makeRouteKind.WasmArtifact({ version })
+  }
+  if (asset === wasmZstFileName) {
+    return makeRouteKind.WasmZstArtifact({ version })
   }
   if (asset === loaderFileName) {
     return makeRouteKind.LoaderArtifact({ version })

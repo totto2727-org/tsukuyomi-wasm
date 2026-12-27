@@ -10,12 +10,22 @@ import {
   manifestFileName,
   manifestSchemaVersion,
   versionDirectoryName,
-  wasmContentType,
-  wasmFileName,
+  wasmZstFileName,
 } from './http-constants.ts'
 import { renderLoaderModule } from './loader-template.ts'
 import { decodeCommitSha, decodeManifestJson, decodeVersionId } from './manifest.ts'
-import type { CommitSha, Manifest, VersionEntry, VersionId, WasmTarget } from './manifest.ts'
+import type { CommitSha, CompressedWasmVersionEntry, Manifest, VersionId, WasmTarget } from './manifest.ts'
+import { compressZstd } from './zstd.ts'
+
+const wasmMagicByte0Index = 0
+const wasmMagicByte1Index = 1
+const wasmMagicByte2Index = 2
+const wasmMagicByte3Index = 3
+const wasmMagicByte0 = 0
+const wasmMagicByte1 = 97
+const wasmMagicByte2 = 115
+const wasmMagicByte3 = 109
+const wasmMagicLength = 4
 
 export class RegisterVersionError extends Data.TaggedError('RegisterVersionError')<{
   message: string
@@ -40,6 +50,28 @@ interface ValidatedRegisterInput {
   target: WasmTarget
   version: VersionId
 }
+
+const hasWasmMagic = (bytes: Uint8Array): boolean =>
+  bytes.byteLength >= wasmMagicLength &&
+  bytes[wasmMagicByte0Index] === wasmMagicByte0 &&
+  bytes[wasmMagicByte1Index] === wasmMagicByte1 &&
+  bytes[wasmMagicByte2Index] === wasmMagicByte2 &&
+  bytes[wasmMagicByte3Index] === wasmMagicByte3
+
+const compressWasmZst = (wasmBytes: Uint8Array): Effect.Effect<Uint8Array, RegisterVersionError> =>
+  Effect.gen(function* () {
+    if (!hasWasmMagic(wasmBytes)) {
+      return yield* Effect.fail(
+        new RegisterVersionError({
+          message: 'Input file must be an uncompressed WebAssembly binary starting with the 4-byte Wasm magic header',
+        }),
+      )
+    }
+    return yield* Effect.try({
+      catch: () => new RegisterVersionError({ message: 'Failed to compress Wasm binary with zstd' }),
+      try: () => compressZstd(wasmBytes),
+    })
+  })
 
 const loadExistingManifest = (
   manifestPath: string,
@@ -70,12 +102,15 @@ const loadExistingManifest = (
 
 const readLoaderSource = (options: {
   customLoaderPath: string | undefined
+  rawWasmBytes: number
+  rawWasmSha256: string
+  rawWasmSri: string
   sourceCommit: CommitSha
   target: WasmTarget
   version: VersionId
-  wasmBytes: number
-  wasmSha256: string
-  wasmSri: string
+  wasmZstBytes: number
+  wasmZstSha256: string
+  wasmZstSri: string
 }): Effect.Effect<string, RegisterVersionError, FileSystem.FileSystem> =>
   Effect.gen(function* () {
     const fileSystem = yield* FileSystem.FileSystem
@@ -83,12 +118,15 @@ const readLoaderSource = (options: {
       return yield* fileSystem.readFileString(options.customLoaderPath)
     }
     return renderLoaderModule({
+      rawWasmBytes: options.rawWasmBytes,
+      rawWasmSha256: options.rawWasmSha256,
+      rawWasmSri: options.rawWasmSri,
       sourceCommit: options.sourceCommit,
       target: options.target,
       version: options.version,
-      wasmBytes: options.wasmBytes,
-      wasmSha256: options.wasmSha256,
-      wasmSri: options.wasmSri,
+      wasmZstBytes: options.wasmZstBytes,
+      wasmZstSha256: options.wasmZstSha256,
+      wasmZstSri: options.wasmZstSri,
     })
   }).pipe(
     Effect.mapError(
@@ -148,12 +186,12 @@ export const formatManifestJson = (manifest: Manifest): string =>
 
 const writeVersionArtifacts = (options: {
   destLoaderPath: string
-  destWasmPath: string
+  destWasmZstPath: string
   loaderSource: string
   manifestJson: string
   manifestPath: string
   versionDir: string
-  wasmBytes: Uint8Array
+  wasmZstBytes: Uint8Array
 }): Effect.Effect<void, RegisterVersionError, FileSystem.FileSystem> =>
   Effect.gen(function* () {
     const fileSystem = yield* FileSystem.FileSystem
@@ -165,10 +203,11 @@ const writeVersionArtifacts = (options: {
         ),
       )
     yield* fileSystem
-      .writeFile(options.destWasmPath, options.wasmBytes)
+      .writeFile(options.destWasmZstPath, options.wasmZstBytes)
       .pipe(
         Effect.mapError(
-          () => new RegisterVersionError({ message: `Failed to write Wasm file: ${options.destWasmPath}` }),
+          () =>
+            new RegisterVersionError({ message: `Failed to write compressed Wasm file: ${options.destWasmZstPath}` }),
         ),
       )
     yield* fileSystem
@@ -190,13 +229,13 @@ const writeVersionArtifacts = (options: {
 const buildVersionEntry = (options: {
   loaderSource: string
   optimizer: string
+  rawWasmDigest: { bytes: number; sha256: string }
   sourceCommit: CommitSha
   sourceRepository: string
   target: WasmTarget
   version: VersionId
-  wasmBytes: Uint8Array
-}): VersionEntry => {
-  const wasmDigest = computeDigest(options.wasmBytes)
+  wasmZstDigest: { bytes: number; sha256: string; sri: string }
+}): CompressedWasmVersionEntry => {
   const loaderDigest = computeTextDigest(options.loaderSource)
   return {
     loader: {
@@ -207,41 +246,44 @@ const buildVersionEntry = (options: {
       sri: loaderDigest.sri,
     },
     optimizer: options.optimizer,
+    rawWasmBytes: options.rawWasmDigest.bytes,
+    rawWasmSha256: options.rawWasmDigest.sha256,
     sourceCommit: options.sourceCommit,
     sourceRepository: options.sourceRepository,
     target: options.target,
     version: options.version,
-    wasm: {
-      bytes: wasmDigest.bytes,
-      contentType: wasmContentType,
-      path: `/${versionDirectoryName}/${options.version}/${wasmFileName}`,
-      sha256: wasmDigest.sha256,
-      sri: wasmDigest.sri,
-    },
+    wasmZstBytes: options.wasmZstDigest.bytes,
+    wasmZstSha256: options.wasmZstDigest.sha256,
+    wasmZstSri: options.wasmZstDigest.sri,
   }
 }
 
 export const registerVersion = (
   input: RegisterVersionInput,
-): Effect.Effect<VersionEntry, RegisterVersionError, FileSystem.FileSystem | Path.Path> =>
+): Effect.Effect<CompressedWasmVersionEntry, RegisterVersionError, FileSystem.FileSystem | Path.Path> =>
   Effect.gen(function* () {
     const validated = yield* validateRegisterInput(input)
     const fileSystem = yield* FileSystem.FileSystem
     const pathService = yield* Path.Path
     const versionDir = pathService.join(input.publicDir, versionDirectoryName, validated.version)
     const manifestPath = pathService.join(input.publicDir, manifestFileName)
-    const wasmBytes = yield* fileSystem
+    const rawWasmBytes = yield* fileSystem
       .readFile(input.wasmPath)
       .pipe(Effect.mapError(() => new RegisterVersionError({ message: `Failed to read Wasm file: ${input.wasmPath}` })))
-    const wasmDigest = computeDigest(wasmBytes)
+    const wasmZstBytes = yield* compressWasmZst(rawWasmBytes)
+    const rawWasmDigest = computeDigest(rawWasmBytes)
+    const wasmZstDigest = computeDigest(wasmZstBytes)
     const loaderSource = yield* readLoaderSource({
       customLoaderPath: input.customLoaderPath,
+      rawWasmBytes: rawWasmDigest.bytes,
+      rawWasmSha256: rawWasmDigest.sha256,
+      rawWasmSri: rawWasmDigest.sri,
       sourceCommit: validated.sourceCommit,
       target: validated.target,
       version: validated.version,
-      wasmBytes: wasmDigest.bytes,
-      wasmSha256: wasmDigest.sha256,
-      wasmSri: wasmDigest.sri,
+      wasmZstBytes: wasmZstDigest.bytes,
+      wasmZstSha256: wasmZstDigest.sha256,
+      wasmZstSri: wasmZstDigest.sri,
     })
     const existingManifest = yield* loadExistingManifest(
       manifestPath,
@@ -251,11 +293,12 @@ export const registerVersion = (
     const entry = buildVersionEntry({
       loaderSource,
       optimizer: validated.optimizer,
+      rawWasmDigest,
       sourceCommit: validated.sourceCommit,
       sourceRepository: input.sourceRepository ?? defaultSourceRepository,
       target: validated.target,
       version: validated.version,
-      wasmBytes,
+      wasmZstDigest,
     })
     const nextManifest: Manifest = {
       baseUrl: Option.getOrElse(Option.fromNullishOr(input.baseUrl), () => existingManifest.baseUrl),
@@ -265,12 +308,12 @@ export const registerVersion = (
     }
     yield* writeVersionArtifacts({
       destLoaderPath: pathService.join(versionDir, loaderFileName),
-      destWasmPath: pathService.join(versionDir, wasmFileName),
+      destWasmZstPath: pathService.join(versionDir, wasmZstFileName),
       loaderSource,
       manifestJson: formatManifestJson(nextManifest),
       manifestPath,
       versionDir,
-      wasmBytes,
+      wasmZstBytes,
     })
     return entry
   })

@@ -4,7 +4,7 @@ import { defineConfig } from 'vite-plus'
 
 const gitignorePatterns = await generateIgnorePatterns(import.meta.dirname)
 
-const sharedIgnorePatterns = [...gitignorePatterns, 'public/v/**/*.wasm']
+const sharedIgnorePatterns = [...gitignorePatterns, 'public/v/**/*.wasm', 'public/v/**/*.wasm.zst']
 
 export default defineConfig({
   fmt: {
@@ -44,6 +44,13 @@ export default defineConfig({
         rules: {
           'rules/consistent-import-extension': 'off',
           'rules/no-effect-provide': 'off',
+        },
+      },
+      {
+        files: ['src/zstd.ts'],
+        rules: {
+          'node/no-sync': 'off',
+          'rules/no-node-imports': 'off',
         },
       },
     ],

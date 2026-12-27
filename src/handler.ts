@@ -20,8 +20,8 @@ import {
   noStoreCacheControl,
   textContentType,
 } from './http-constants.ts'
-import { decodeManifestJson, findVersion } from './manifest.ts'
-import type { ArtifactMetadata, Manifest } from './manifest.ts'
+import { decodeManifestJson, findVersion, getWasmArtifact, getWasmZstArtifact } from './manifest.ts'
+import type { ArtifactMetadata, Manifest, VersionEntry } from './manifest.ts'
 import { etagMatches, formatEtag, matchPathname } from './route-match.ts'
 
 const baseSecurityHeaders = {
@@ -167,27 +167,33 @@ const dispatchRoute = (options: {
     )
   const serveArtifactForVersion = (
     version: string,
-    pick: (entry: { loader: ArtifactMetadata; wasm: ArtifactMetadata }) => ArtifactMetadata,
+    pick: (entry: VersionEntry) => Option.Option<ArtifactMetadata>,
   ): Effect.Effect<HttpServerResponse.HttpServerResponse, AssetStoreError, AssetStore> =>
     Option.match(findVersion(options.manifest, version), {
       onNone: () => Effect.succeed(makeTextResponse(`Unknown version: ${version}`, httpStatusNotFound)),
       onSome: (entry) =>
-        serveVersionedArtifact({
-          artifact: pick(entry),
-          ifNoneMatch: options.ifNoneMatch,
-          method: options.method,
-          originUrl: options.originUrl,
+        Option.match(pick(entry), {
+          onNone: () =>
+            Effect.succeed(makeTextResponse(`Artifact not available for version: ${version}`, httpStatusNotFound)),
+          onSome: (artifact) =>
+            serveVersionedArtifact({
+              artifact,
+              ifNoneMatch: options.ifNoneMatch,
+              method: options.method,
+              originUrl: options.originUrl,
+            }),
         }),
     })
 
   return Match.value(matchPathname(options.pathname)).pipe(
     Match.tagsExhaustive({
       Health: () => Effect.succeed(serveHealth(options.manifest, options.method)),
-      LoaderArtifact: ({ version }) => serveArtifactForVersion(version, (entry) => entry.loader),
+      LoaderArtifact: ({ version }) => serveArtifactForVersion(version, (entry) => Option.some(entry.loader)),
       Manifest: serveManifestResponse,
       NotFound: () => Effect.succeed(makeTextResponse('Not found', httpStatusNotFound)),
       Root: serveManifestResponse,
-      WasmArtifact: ({ version }) => serveArtifactForVersion(version, (entry) => entry.wasm),
+      WasmArtifact: ({ version }) => serveArtifactForVersion(version, getWasmArtifact),
+      WasmZstArtifact: ({ version }) => serveArtifactForVersion(version, getWasmZstArtifact),
     }),
   )
 }
