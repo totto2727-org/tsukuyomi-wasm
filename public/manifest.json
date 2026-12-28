@@ -515,6 +515,25 @@
       "wasmZstBytes": 4851415,
       "wasmZstSha256": "5cf4935e5c7ffaba13d73a3b7b6b3d53a49aa62877652be67b723f8244c2c5b9",
       "wasmZstSri": "sha256-XPSTXlx/+roT1zo7e2s9U6Sapih3ZSvme3I/gkTCxbk="
+    },
+    "0.6.0-prelude-bridge2.d4ccb2e1c470": {
+      "loader": {
+        "bytes": 2128,
+        "contentType": "text/javascript; charset=utf-8",
+        "path": "/v/0.6.0-prelude-bridge2.d4ccb2e1c470/loader.mjs",
+        "sha256": "7aad78a125a186301b37b3f3b6742bc8c9bdbb64a50e708858aa57623216383b",
+        "sri": "sha256-eq14oSWhhjAbN7PztnQryMm9u2SlDnCIWKpXYjIWODs="
+      },
+      "optimizer": "LLVM 23 R2+C2 (no wasm-opt)",
+      "rawWasmBytes": 30418481,
+      "rawWasmSha256": "12f9187285521316dc080ef5ede6889097c205337f97e657a1bfdad5c68c96b8",
+      "sourceCommit": "d4ccb2e1c4708b739832718b942aa19c2043a7f2",
+      "sourceRepository": "totto2727-org/tsukuyomi-lang",
+      "target": "wasm-cm",
+      "version": "0.6.0-prelude-bridge2.d4ccb2e1c470",
+      "wasmZstBytes": 4862003,
+      "wasmZstSha256": "b7eb339d2522ce1ad732feb7db00cf2ad4b92e354870ee14906d6f6d7140510b",
+      "wasmZstSri": "sha256-t+sznSUizhrXMv632wDPKtS5LjVIcO4UkG1vbXFAUQs="
     }
   }
 }
